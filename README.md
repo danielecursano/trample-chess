@@ -1,46 +1,82 @@
 # Trample chess
 
-A chess variant you can play in the browser, against the computer or with a
-second person on the same board. Bishops, rooks and queens can slide through
-one of their own pieces, at the cost of losing it.
+A chess variant with its own engine. Bishops, rooks and queens can slide
+through their own pieces, at the cost of losing them. Play it in the browser
+against the engine, or watch the engine think and play itself. Everything runs
+on your computer.
 
-## Play
+## Run it
 
-Open `trample-chess.html` in a browser. There is nothing to install.
+You need a C++17 compiler, `make` and [Node.js](https://nodejs.org) 18 or later.
+
+```sh
+make run
+```
+
+Then open <http://localhost:8080>. For another port, use `make run PORT=9000`.
+Ctrl+C stops the server.
+
+- **Play the engine** at three strengths, as White or Black.
+- **Watch the engine** play against itself, and pause it whenever you like.
+- **Engine analysis** shows the score, the search depth and the engine's best
+  lines for the position on the board. Step back through the moves to analyse
+  earlier positions. Scores are in pawns, and + is good for White.
+- **Two players** can share the board.
 
 ## Rules
 
 Everything not listed here works as in normal chess.
 
-- A bishop, rook or queen can slide through one of its own pieces, or stop on
-  it. That piece is removed. The same slide can end by capturing an enemy.
+- A bishop, rook or queen can slide through its own pieces, or stop on one.
+  Those pieces are removed. The same slide can end by capturing an enemy.
 - A knight can land on one of its own pieces and remove it.
-- At most one of your own pieces is removed per move, and never the king.
-- Kings and pawns never trample. Enemy pieces still block.
+- Kings and pawns never trample, and your own king can't be trampled. Enemy
+  pieces still block.
 - A piece never gives check through its own side.
-- Tramples can be unlimited, 3 each or 1 each per game.
+
+Two settings change how much you can trample:
+
+| Setting | Options |
+| --- | --- |
+| Pieces per move | **One**, or **No limit**: a slide can remove every own piece in its way |
+| Pieces per game | **Unlimited**, 3 each or 1 each |
 
 To stop on your own piece, drag onto it, or hold Shift and click.
 
-## Files
+## How it fits together
 
-| File | Purpose |
-| --- | --- |
-| `trample-chess.html` | The whole game: rules, computer opponent and interface |
-| `trample_engine.cpp` | Second implementation of the rules, used to check the game |
-| `verify.js` | Plays random games with the game's rules and writes out the positions |
-
-## Check the rules
-
-You need a C++17 compiler, `make` and Node.js.
-
-```sh
-make          # build the C++ engine
-make verify   # compare both implementations on 1000 random games
-make perft    # with trampling off, match the known count for normal chess
+```
+client/  the page  --HTTP-->  server/  --text commands-->  engine/  the C++ engine
 ```
 
-Choose other games with `make verify GAMES=5000 SEED=7`.
+| Path | Purpose |
+| --- | --- |
+| `engine/engine.hpp` | Rules, evaluation and search |
+| `engine/main.cpp` | Text interface to the engine, in the style of UCI |
+| `server/server.js` | Local server, with no packages to install. Accepts connections from this computer only |
+| `client/` | The page. `rules.js` holds the rules, `app.js` the interface |
+| `tests/` | A second C++ version of the rules, and the tests |
+| `analysis/` | [What thousands of engine games say about the variant](analysis/README.md) |
 
-If you change a rule, change it in both `trample-chess.html` and
-`trample_engine.cpp`, then run `make verify`.
+You can also talk to the engine directly:
+
+```sh
+make
+./trample
+setoption name Rule value nolimit
+position startpos moves e2e4 e7e5
+go movetime 2000 multipv 3
+```
+
+## Tests
+
+```sh
+make test
+```
+
+This plays random games with the page's rules and checks every position against
+the engine and against a separate C++ version of the rules. It also matches the
+known move count for normal chess, and tests the server.
+
+If you change a rule, change it in `client/rules.js`, `engine/engine.hpp` and
+`tests/reference.cpp`, then run `make test`.

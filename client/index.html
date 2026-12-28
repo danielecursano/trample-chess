@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Trample chess</title>
+    <meta name="description" content="Play Trample chess against the engine, or watch it think." />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1 hidden>Trample chess</h1>
+      <div class="play">
+        <div class="bar" id="top"></div>
+        <div id="wrap">
+          <div id="board" role="group" aria-label="Chessboard"></div>
+          <div id="men"></div>
+          <div id="promo" hidden><div></div></div>
+        </div>
+        <div class="bar" id="bot"></div>
+      </div>
+      <aside>
+        <div class="card">
+          <p id="status" role="status"></p>
+          <ol id="moves" aria-label="Move list"></ol>
+          <div class="nav">
+            <button id="n0" aria-label="First position">
+              <svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-8 7 8 7" /></svg></button
+            ><button id="n1" aria-label="Previous move">
+              <svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7" /></svg></button
+            ><button id="n2" aria-label="Next move">
+              <svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7" /></svg></button
+            ><button id="n3" aria-label="Latest position">
+              <svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l8 7-8 7" /></svg>
+            </button>
+          </div>
+          <div class="act">
+            <button id="pause" hidden>Pause</button><button id="undo">Undo</button
+            ><button id="flip">Flip</button><button id="new">New game</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row"><b>Engine analysis</b><button id="look" aria-pressed="false">Show</button></div>
+          <div id="info" hidden>
+            <header><span id="score"></span><span id="depth"></span></header>
+            <div id="gauge" aria-hidden="true"><i></i></div>
+            <ol id="lines"></ol>
+          </div>
+        </div>
+        <div class="card set">
+          <label for="mode"
+            >Mode<select id="mode">
+              <option value="bot">Play the engine</option>
+              <option value="watch">Watch the engine</option>
+              <option value="two">Two players</option>
+            </select></label
+          >
+          <label for="level"
+            >Strength<select id="level">
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select></label
+          >
+          <label for="me"
+            >You play<select id="me">
+              <option value="w">White</option>
+              <option value="b">Black</option>
+            </select></label
+          >
+          <label for="rule"
+            >Pieces per move<select id="rule" title="Changing this starts a new game">
+              <option value="one">One</option>
+              <option value="nolimit">No limit</option>
+            </select></label
+          >
+          <label for="limit"
+            >Pieces per game<select id="limit" title="Changing this starts a new game">
+              <option value="99">Unlimited</option>
+              <option value="3">3 each</option>
+              <option value="1">1 each</option>
+            </select></label
+          >
+        </div>
+        <details class="card">
+          <summary>Trampling rules</summary>
+          <ul>
+            <li>
+              A bishop, rook or queen can slide through one of its own pieces, or stop on it. That piece is
+              removed.
+            </li>
+            <li>A knight can land on its own piece and remove it.</li>
+            <li>
+              To stop on your own piece, drag onto it, or hold Shift and click. A plain click selects that
+              piece instead.
+            </li>
+            <li><b>Pieces per move: one.</b> A slide removes at most one of your own pieces.</li>
+            <li>
+              <b>Pieces per move: no limit.</b> A slide can remove every one of your own pieces in its way,
+              except the king.
+            </li>
+            <li>Either way, the same slide can end by capturing an enemy.</li>
+            <li>
+              Enemy pieces still block. Kings and pawns never trample, and your own king can't be trampled.
+            </li>
+            <li>
+              Trampling never gives check through your own piece: a rook behind its own bishop doesn't attack
+              the king.
+            </li>
+            <li>
+              Purple marks are moves that cost you a piece. Changing either piece limit starts a new game.
+            </li>
+          </ul>
+        </details>
+      </aside>
+    </main>
+    <script src="rules.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
