@@ -22,6 +22,7 @@ Ctrl+C stops the server.
   lines for the position on the board. Step back through the moves to analyse
   earlier positions. Scores are in pawns, and + is good for White.
 - **Two players** can share the board.
+- **Sounds** mark moves, captures, checks and checkmate. You can turn them off.
 
 ## Rules
 

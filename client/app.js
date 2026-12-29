@@ -37,6 +37,7 @@ let limit = 99,
   job = null,
   paused = false,
   show = false,
+  sounds = true,
   offline = false,
   look = null,
   note = null,
@@ -209,6 +210,7 @@ function load(d) {
   rule = one(d?.rule, ['one', 'nolimit']);
   limit = one(d?.limit, [99, 3, 1]);
   show = !!d?.show;
+  sounds = d?.sounds !== false;
   paused = !!d?.paused;
   note = null;
   log = [];
@@ -224,11 +226,12 @@ function load(d) {
   }
   pos = log.length;
   for (const [k, v] of Object.entries({ mode, level, me, rule, limit })) $(k).value = v;
+  $('sounds').value = sounds ? 'on' : 'off';
   $('promo').hidden = true;
   draw();
   go();
 }
-const setup = () => ({ limit, rule, flip, mode, level, me, show });
+const setup = () => ({ limit, rule, flip, mode, level, me, show, sounds });
 const pack = () => ({ ...setup(), paused: mode === 'watch', moves: log.map((m) => [m.f, m.t, m.p || '']) });
 const save = () => {
   try {
@@ -395,8 +398,12 @@ function play(m) {
   sel = -1;
   draw();
   save();
+  if (sounds) sound(kindOf(sans[sans.length - 1]));
   go();
 }
+// Which sound a move makes, read from its notation. Trampling removes a piece, so it sounds like a capture.
+const kindOf = (t) =>
+  t.endsWith('#') ? 'checkmate' : t.endsWith('+') ? 'check' : /x|−/.test(t) ? 'capture' : 'move';
 function to(i) {
   pos = Math.max(0, Math.min(log.length, i));
   sel = -1;
@@ -607,6 +614,11 @@ $('pause').onclick = () => {
   if (!paused) pos = log.length;
   draw();
   go();
+};
+$('sounds').onchange = () => {
+  sounds = $('sounds').value === 'on';
+  save();
+  if (sounds) sound('move');
 };
 $('look').onclick = () => {
   show = !show;
